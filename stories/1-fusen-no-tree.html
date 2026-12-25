@@ -216,11 +216,11 @@ function render(t){
   tw.forEach((g,i)=>g.forEach(e=>e.setAttribute('opacity',.65+.35*sin(t*1.700+i*2.1)))); bulbs.forEach((g,i)=>g.forEach(e=>e.setAttribute('opacity',.62+.38*sin(t*3+i*2.1))));
 }
 /* ===== 音：著作権の切れた古いキャロルを、その場で合成 ===== */
-const M=S.music, BEAT=.8, T0=2.4, ev=[...(S.sfx||[])];
-const N={C:60,D:62,E:64,F:65,G:67,A:69,B:71,c:72,d:74,e:76,f:77,g:79,a:81}, CH={C:[48,55,60,64],F:[41,53,57,60],G:[43,53,55,59],E:[40,55,59,64],A:[45,52,57,60],D:[38,54,57,62]};
-for(let q=0;q<M.reps;q++){ const base=T0+q*M.bars.length*3*BEAT; let b=-M.pickup;
+const M=S.music, BEAT=M.beat||.8, BPB=M.beats||3, T0=2.4, ev=[...(S.sfx||[])];
+const N={b:59,s:66,C:60,D:62,E:64,F:65,G:67,A:69,B:71,c:72,d:74,e:76,f:77,g:79,a:81}, CH={C:[48,55,60,64],F:[41,53,57,60],G:[43,53,55,59],E:[40,55,59,64],A:[45,52,57,60],D:[38,54,57,62]};
+for(let q=0;q<M.reps;q++){ const base=T0+q*M.bars.length*BPB*BEAT; let b=-M.pickup;
   M.mel.split(/[\s|]+/).filter(Boolean).forEach(m=>{ const len=+m.slice(1); if(m[0]!=='r') ev.push({t:base+b*BEAT,k:M.voice,n:N[m[0]]+M.tr+(M.up||0),v:q?.21:.17}); b+=len; });
-  [...M.bars].forEach((c,i)=>{ const ch=CH[c]; ch.forEach((n,j)=>{ if(j<3||q) ev.push({t:base+(i*3+[0,1,2,1.500][j])*BEAT,k:M.voice,n:n+M.tr,v:j?.06:.1}); }); if(q) ev.push({t:base+i*3*BEAT,k:'pad',ns:ch.map(n=>n+M.tr),v:.024,d:3*BEAT}); }); }
+  [...M.bars].forEach((c,i)=>{ const ch=CH[c]; ch.forEach((n,j)=>{ if(j<3||q) ev.push({t:base+(i*BPB+(BPB>3?[0,1,2,3]:[0,1,2,1.500])[j])*BEAT,k:M.voice,n:n+M.tr,v:j?.06:.1}); }); if(q) ev.push({t:base+i*BPB*BEAT,k:'pad',ns:ch.map(n=>n+M.tr),v:.024,d:BPB*BEAT}); }); }
 ev.sort((a,b)=>a.t-b.t);
 let ac,master,rev,bus,noise,next=0,muted=false; const hz=n=>440*2**((n-69)/12);
 function initAudio(){ const AC=window.AudioContext||window.webkitAudioContext; if(ac||!AC) return; ac=new AC(); master=ac.createGain(); master.gain.value=muted?0:.9; master.connect(ac.createDynamicsCompressor()).connect(ac.destination);

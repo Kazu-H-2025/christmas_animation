@@ -1,8 +1,8 @@
 // stories/*.html を MP4（1920x1080 / 30fps / 字幕・音つき）に書き出す。Playwright と ffmpeg が必要。
-// 使い方: node make_video.js [最後の秒数=120]      出力先: videos/
+// 使い方: node make_video.js [最後の秒数=120] [作品名の一部]      出力先: videos/
 const {chromium}=require('playwright'),{spawn,execFileSync}=require('child_process'),fs=require('fs'),path=require('path');
 const FPS=30,DUR=+process.argv[2]||120,WORKERS=4,PARTS=4,dir=path.join(__dirname,'stories'),out=path.join(__dirname,'videos'),tmp=fs.mkdtempSync(path.join(require('os').tmpdir(),'video-'));
-const names=fs.readdirSync(dir).filter(f=>f.endsWith('.html')).map(f=>f.slice(0,-5)); fs.mkdirSync(out,{recursive:true});
+const names=fs.readdirSync(dir).filter(f=>f.endsWith('.html')).map(f=>f.slice(0,-5)).filter(n=>n.includes(process.argv[3]||'')); fs.mkdirSync(out,{recursive:true});
 const url=n=>'file://'+path.join(dir,n+'.html');
 // 音：AudioContext をオフライン版に差しかえ、仮想の時計で最後まで進めてから一気に書き出す
 async function audio(b,n){ const c=await b.newContext({offline:true}),p=await c.newPage(); p.on('pageerror',e=>{throw e});
